@@ -2,7 +2,7 @@
 //!
 //! Хаб ходит на сервис: `GET /api/hub/v1/{manifest,feed,rooms,search,ost-lookup}` и `POST /api/hub/v1/people`
 //! с `Authorization: Bearer dhb_…`. Сервис ходит на Хаб: `POST /api/bridge/{presence,notify,changed,private,address}`,
-//! `POST /api/bridge/agent/{machines,fetch}` с тем же токеном. Токен один на обе стороны и выдаётся при подключении.
+//! `POST /api/bridge/people/known`, `POST /api/bridge/agent/{machines,fetch}` и `GET /api/bridge/agent/status` с тем же токеном. Токен один на обе стороны и выдаётся при подключении.
 //!
 //! Незнакомое поле пропускается, недостающее необязательное — это `null`: стороны обновляются порознь.
 
@@ -412,6 +412,18 @@ pub struct Private {
     pub sub: Uuid,
     pub on: bool,
 }
+
+/// `POST /api/bridge/people/known`: кого из этих людей Хаб знает.
+///
+/// Сервис спрашивает перед тем, как перевести своих людей с прежнего центра входа на Хаб: тот, кого в Хабе нет,
+/// после перевода не смог бы войти ни там, ни здесь.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct Subs {
+    pub subs: Vec<Uuid>,
+}
+/// Столько людей за один раз
+pub const SUBS: usize = 1000;
 
 #[cfg(test)]
 mod tests {

@@ -169,6 +169,11 @@ fn api() -> Api {
         .post("/api/bridge/address", bridge::address, service("Сервис переехал на другой адрес"))
         .get("/api/bridge/ost", bridge::ost, service("Саундтрек к фильму"))
         .post(
+            "/api/bridge/people/known",
+            bridge::known,
+            service("Кого из этих людей Хаб знает").takes::<dalyhub_protocol::bridge::Subs>().gives::<dalyhub_protocol::bridge::Subs>(),
+        )
+        .post(
             "/api/bridge/agent/machines",
             agent::add_from_service,
             service("Привязать компьютер, где вошли в сервис").takes::<dalyhub_protocol::agent::Register>(),
@@ -177,7 +182,8 @@ fn api() -> Api {
             "/api/bridge/agent/fetch",
             agent::fetch,
             service("Выполнить запрос с домашнего компьютера").takes::<dalyhub_protocol::agent::Fetch>(),
-        );
+        )
+        .get("/api/bridge/agent/status", agent::status, service("Готов ли домашний компьютер").gives::<dalyhub_protocol::agent::Ready>());
     let api = api
         .part("Управление")
         .get("/api/admin/services", services::list, admin("Сервисы дома"))

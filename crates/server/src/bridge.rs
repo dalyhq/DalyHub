@@ -465,6 +465,15 @@ pub async fn private(State(st): State<AppState>, Caller(s): Caller, Input(p): In
     }
     Ok(StatusCode::NO_CONTENT)
 }
+/// Кого из этих людей Хаб знает: по ответу сервис переводит своих людей с прежнего центра входа.
+/// Доступ здесь ни при чём: человек без доступа к сервису тоже переезжает, иначе позже у него появился бы второй профиль.
+pub async fn known(State(st): State<AppState>, Caller(_): Caller, Input(q): Input<wire::Subs>) -> AppResult<Json<wire::Subs>> {
+    if q.subs.len() > wire::SUBS {
+        return Err(crate::error::bad("too_many", "слишком много людей за один раз"));
+    }
+    let subs = sqlx::query_scalar("SELECT id FROM users WHERE id = ANY($1)").bind(&q.subs).fetch_all(&st.db).await?;
+    Ok(Json(wire::Subs { subs }))
+}
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Address {

@@ -222,6 +222,28 @@ pub struct Registered {
     pub tunnel_url: String,
 }
 
+/// `GET /api/bridge/agent/status?sub=`: кто сейчас готов сходить по адресу. По нему сервис решает, предлагать ли
+/// источник, которому нужен домашний агент, и не ждёт отказа от каждого запроса.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase", default)]
+pub struct Ready {
+    /// Основной компьютер человека. `null` — ни одного не привязал
+    pub own: Option<Computer>,
+    /// Компьютер для фоновых задач сервера
+    pub shared: Option<Computer>,
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct Computer {
+    pub name: String,
+    pub online: bool,
+    /// Владелец пустил запросы в домашнюю сеть
+    #[serde(default)]
+    pub home_network: bool,
+}
+
 /// Кусок тела → двоичный кадр.
 pub fn pack(id: u32, chunk: &[u8]) -> Bytes {
     let mut out = BytesMut::with_capacity(4 + chunk.len());

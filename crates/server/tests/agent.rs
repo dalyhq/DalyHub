@@ -122,7 +122,14 @@ async fn service_asks_through_the_working_computer(db: PgPool) {
     // Компьютер привязывает сам сервис от имени человека
     let body = json!({"fingerprint": "компьютер-стол", "name": "Стол", "os": "Windows 11", "sub": mira.id});
     let r = app.post(&c.bridge(), "/api/bridge/agent/machines", body).await.ok().json();
+    let status = format!("/api/bridge/agent/status?sub={}", mira.id);
+    let ready = app.get(&c.bridge(), &status).await.ok().json();
+    assert_eq!((&ready["own"]["online"], &ready["shared"]["name"]), (&json!(false), &json!("Стол")));
     let mut desk = connect(&at, r["machineId"].as_str().unwrap(), r["token"].as_str().unwrap()).await;
+    assert_eq!(app.get(&c.bridge(), &status).await.ok().json()["own"], json!({"name": "Стол", "online": true, "homeNetwork": false}));
+    // Без человека видно только общий компьютер, а чужому сервис о нём не расскажет
+    assert_eq!(app.get(&c.bridge(), "/api/bridge/agent/status").await.ok().json()["own"], Value::Null);
+    app.get(&mira.who, "/api/bridge/agent/status").await.fails(401, "unauthorized");
 
     let answer = async {
         let got = desk.next().await;

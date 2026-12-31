@@ -28,7 +28,8 @@ use bytes::Bytes;
 use chrono::{DateTime, Utc};
 use dalyhub_protocol::{
     agent::{
-        self as wire, Ask, CHUNK, Down, Fault, Fetch, HEAD, Head, MAX_MESSAGE, PING, Register, Registered, Role, Up, close, pack, unpack,
+        self as wire, Ask, CHUNK, Computer, Down, Fault, Fetch, HEAD, Head, MAX_MESSAGE, PING, Ready, Register, Registered, Role, Up,
+        close, pack, unpack,
     },
     token as prefix,
 };
@@ -43,7 +44,7 @@ use uuid::Uuid;
 use crate::{
     auth::{Admin, Me},
     crypto::{b64, random_token, sha256},
-    error::{AppError, AppResult, Input, Path, bad, bearer},
+    error::{AppError, AppResult, Input, Path, Query, bad, bearer},
     live::{To, What},
     ratelimit::HOUR,
     services::Caller,
@@ -439,6 +440,25 @@ pub async fn fetch(State(st): State<AppState>, Caller(s): Caller, Input(f): Inpu
                 .into_response())
         }
     }
+}
+
+#[derive(Deserialize)]
+pub struct Whose {
+    sub: Option<Uuid>,
+}
+/// `GET /api/bridge/agent/status`
+pub async fn status(State(st): State<AppState>, Caller(s): Caller, Query(q): Query<Whose>) -> AppResult<Json<Ready>> {
+    let look = async |sub: Option<Uuid>| -> AppResult<Option<Computer>> {
+        let Some(id) = worker(&st.db, sub).await? else { return Ok(None) };
+        let row: Option<(String, bool)> =
+            sqlx::query_as("SELECT name, allow_home_network FROM agent_machines WHERE id = $1").bind(id).fetch_optional(&st.db).await?;
+        Ok(row.map(|(name, home_network)| Computer { name, online: st.agents.get(id).is_some(), home_network }))
+    };
+    let own = match q.sub {
+        Some(sub) if crate::oidc::service_role(&st, sub, s.id).await?.is_some() => look(Some(sub)).await?,
+        _ => None,
+    };
+    Ok(Json(Ready { own, shared: look(None).await? }))
 }
 
 // ─── Компьютеры ───

@@ -63,6 +63,23 @@ async fn code_connects_a_service_once(db: PgPool) {
     assert_eq!(app.get(&mira.who, "/api/admin/services").await.ok().json()["items"].as_array().unwrap().len(), 1);
 }
 
+/// Прежних людей сервис переводит на Хаб, только если Хаб их уже знает.
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn service_learns_who_has_moved(db: PgPool) {
+    let app = app(db).await;
+    let mira = app.mira().await;
+    let c = app.pair(&mira, &fake("dalycinema", "cinema.lesnaya.example").await).await;
+    let lev = app.guest(&mira, "Лев Орлов", "lev", &[]).await;
+    let ask = json!({"subs": [mira.id, uuid::Uuid::now_v7(), lev.id]});
+    let known = app.post(&c.bridge(), "/api/bridge/people/known", ask.clone()).await.ok().json();
+    let mut subs: Vec<&str> = known["subs"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
+    let mut both = [mira.id.to_string(), lev.id.to_string()];
+    subs.sort_unstable();
+    both.sort_unstable();
+    assert_eq!(subs, both);
+    app.post(&mira.who, "/api/bridge/people/known", ask).await.fails(401, "unauthorized");
+}
+
 #[sqlx::test(migrator = "MIGRATOR")]
 async fn home_gathers_shelves_and_waits_for_no_one(db: PgPool) {
     let app = app(db).await;
