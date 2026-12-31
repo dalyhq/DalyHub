@@ -435,6 +435,8 @@ pub async fn fetch(State(st): State<AppState>, Caller(s): Caller, Input(f): Inpu
                 let part = part.map_err(|f| std::io::Error::other(serde_json::to_string(&f).unwrap_or_default()));
                 Some((part, (running, rx)))
             });
+            // Сжатие спрашивает и после конца, а `unfold` на это паникует
+            let stream = stream.fuse();
             let head = b64(serde_json::to_vec(&head)?);
             Ok(([(HEAD, head), (header::CONTENT_TYPE.as_str(), "application/octet-stream".into())], Body::from_stream(stream))
                 .into_response())

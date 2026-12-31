@@ -148,6 +148,18 @@ async fn service_asks_through_the_working_computer(db: PgPool) {
     let head = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(res.headers["x-daly-agent-head"].to_str().unwrap()).unwrap();
     assert_eq!(serde_json::from_slice::<Value>(&head).unwrap()["status"], 200);
 
+    // По сети ответ ещё и сжимается: сжатие спрашивает поток и после конца
+    let answer = async {
+        let id = desk.next().await["id"].as_u64().unwrap() as u32;
+        desk.say(json!({"type": "head", "id": id, "status": 200, "headers": []})).await;
+        desk.socket.send(Message::Binary(pack(id, "страница ".repeat(300).as_bytes()))).await.unwrap();
+        desk.say(json!({"type": "end", "id": id})).await;
+    };
+    let live = reqwest::Client::new().post(format!("http://{at}/api/bridge/agent/fetch"));
+    let live = live.header("authorization", bridge.auth.as_deref().unwrap()).json(&ask(Value::Null));
+    let (res, ()) = tokio::join!(live.send(), answer);
+    assert_eq!(res.unwrap().text().await.unwrap(), "страница ".repeat(300));
+
     // Тело запроса доходит, отказ агента — тоже
     let mut post = ask(json!(mira.id));
     post["body"] = json!(base64::engine::general_purpose::STANDARD.encode("привет"));
