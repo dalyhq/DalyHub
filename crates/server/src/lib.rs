@@ -15,6 +15,7 @@ pub mod jobs;
 pub mod live;
 pub mod living;
 pub mod managed;
+pub mod neighbours;
 mod net;
 pub mod notify;
 pub mod oidc;
@@ -168,6 +169,27 @@ fn api() -> Api {
         )
         .post("/api/bridge/address", bridge::address, service("Сервис переехал на другой адрес"))
         .get("/api/bridge/ost", bridge::ost, service("Саундтрек к фильму"))
+        .get(
+            "/api/bridge/services",
+            neighbours::list,
+            service("Какие ещё сервисы дома есть у человека")
+                .gives::<dalyhub_protocol::bridge::Items<dalyhub_protocol::bridge::Neighbour>>(),
+        )
+        .get(
+            dalyhub_protocol::music::HUB,
+            neighbours::shelf,
+            service("Музыка человека: любимое, плейлисты и поиск").gives::<dalyhub_protocol::music::Shelf>(),
+        )
+        .get(
+            dalyhub_protocol::music::HUB_LIST,
+            neighbours::songs,
+            service("Песни списка").gives::<dalyhub_protocol::bridge::Items<dalyhub_protocol::music::Song>>(),
+        )
+        .get(
+            dalyhub_protocol::music::HUB_SONG,
+            neighbours::sound,
+            service("Временная ссылка на звук").gives::<dalyhub_protocol::music::Sound>(),
+        )
         .post(
             "/api/bridge/people/known",
             bridge::known,

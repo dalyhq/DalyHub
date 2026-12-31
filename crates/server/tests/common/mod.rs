@@ -354,7 +354,7 @@ pub async fn fake(kind: &'static str, host: &str) -> Fake {
     }
     let router = Router::new()
         .route("/api/hub/v1/people", post(people))
-        .route("/api/hub/v1/{what}", get(answer))
+        .route("/api/hub/v1/{*what}", get(answer))
         .route("/images/saito.webp", get(picture))
         .route("/images/page.webp", get(page))
         .with_state(f.clone());

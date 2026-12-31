@@ -288,3 +288,99 @@ async fn every_route_is_described(db: PgPool) {
         .collect();
     assert_eq!(missing, Vec::<&str>::new());
 }
+
+/// Сервис видит только то, что есть у этого человека, и музыку получает только он.
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn neighbours_and_music_follow_access(db: PgPool) {
+    let app = app(db).await;
+    let mira = app.mira().await;
+    let (photos, wave) = (fake("dalyphotos", "photos.lesnaya.example").await, fake("dalywave", "wave.lesnaya.example").await);
+    let p = app.pair(&mira, &photos).await;
+    let services =
+        async |sub: uuid::Uuid| app.get(&p.bridge(), &format!("/api/bridge/services?sub={sub}")).await.ok().json()["items"].clone();
+    let music = async |sub: uuid::Uuid, more: &str| app.get(&p.bridge(), &format!("/api/bridge/music{more}sub={sub}")).await;
+    assert_eq!(services(mira.id).await, json!([]));
+    music(mira.id, "?").await.fails(403, "no_music");
+
+    // Прежняя версия DalyWave об умениях молчит: сосед есть, а музыки от него не ждут
+    let old = app.pair(&mira, &wave).await;
+    assert_eq!(services(mira.id).await[0]["abilities"], json!([]));
+    music(mira.id, "?").await.fails(403, "no_music");
+    let mut manifest = wave.manifest();
+    manifest["abilities"] = json!(["music", "что-то новое"]);
+    wave.set("manifest", manifest);
+    app.post(&old.bridge(), "/api/bridge/changed", json!({"what": ["manifest"]})).await.ok();
+    let seen = services(mira.id).await;
+    assert_eq!(
+        seen,
+        json!([{"id": old.id, "kind": "dalywave", "title": "DalyWave", "url": "https://wave.lesnaya.example", "admin": true, "online": true,
+            "abilities": ["music", "что-то новое"]}])
+    );
+
+    let song = |cover: &str| {
+        json!({"id": "s1", "title": "Медный чайник", "artist": "Идрис Вале", "durationMs": 184_000, "ready": true, "coverUrl": cover,
+            "appUrl": "dalywave://track/s1", "webUrl": "https://zlo.example/"})
+    };
+    let list = json!({"id": "liked", "kind": "liked", "title": "", "coverUrl": "https://zlo.example/1.jpg", "count": 3});
+    wave.set("music", json!({"known": true, "songs": [song("/api/images/albums/1/500.jpg")], "lists": [list]}));
+    wave.set("music/list", json!({"items": [song("//zlo.example/1.jpg")]}));
+    let ready = |url: &str| json!({"status": "ready", "song": song("/c.jpg"), "url": url, "expiresAt": "2026-12-31T23:10:00Z", "mimeType": "audio/mpeg"});
+    wave.set("music/song", ready("https://store.example/a?sig=1"));
+
+    let shelf = music(mira.id, "?q=%D1%87%D0%B0%D0%B9%26x&limit=900&").await.ok().json();
+    let got = &shelf["songs"][0];
+    assert_eq!(got["coverUrl"], "https://wave.lesnaya.example/api/images/albums/1/500.jpg");
+    assert_eq!((&got["webUrl"], &shelf["lists"][0]["coverUrl"]), (&json!("https://wave.lesnaya.example"), &Value::Null));
+    let asked = &wave.asked("music")[0];
+    assert_eq!((&asked["q"], &asked["limit"], &asked["sub"]), (&json!("чай&x"), &json!("50"), &json!(mira.id)));
+    let songs = music(mira.id, "/list?id=liked&").await.ok().json();
+    assert_eq!((&songs["items"][0]["id"], &songs["items"][0]["coverUrl"]), (&json!("s1"), &Value::Null));
+    let sound = music(mira.id, "/song?id=s1&aac=true&").await.ok().json();
+    assert_eq!((&sound["status"], &sound["url"]), (&json!("ready"), &json!("https://store.example/a?sig=1")));
+    assert_eq!(wave.asked("music/song")[0]["aac"], "true");
+    wave.set("music/song", ready("javascript:alert(1)"));
+    music(mira.id, "/song?id=s1&").await.fails(503, "music_silent");
+    wave.set("music/song", json!({"status": "waiting", "retryAfterMs": 3000}));
+    assert_eq!(music(mira.id, "/song?id=s1&").await.ok().json(), json!({"status": "waiting", "retryAfterMs": 3000}));
+
+    // Обычный человек: музыка появляется вместе с доступом и пропадает вместе с ним
+    let lev = app.guest(&mira, "Лев Орлов", "lev", &[p.id]).await;
+    let grant = async |role: Value| {
+        app.call(&mira.who, "PUT", &format!("/api/admin/people/{}/grants/{}", lev.id, old.id), json!({"role": role})).await.ok();
+    };
+    assert_eq!(services(lev.id).await, json!([]));
+    music(lev.id, "?").await.fails(403, "no_music");
+    grant(json!("member")).await;
+    assert_eq!(services(lev.id).await[0]["admin"], false);
+    music(lev.id, "?").await.ok();
+    music(lev.id, &format!("?service={}&", p.id)).await.fails(403, "no_music");
+    grant(Value::Null).await;
+    music(lev.id, "/song?id=s1&").await.fails(403, "no_music");
+
+    // О том, кого сам сервис не знает, он ничего не узнает; человеку этот маршрут закрыт
+    let taya = app.guest(&mira, "Тая Вольная", "taya", &[old.id]).await;
+    assert_eq!(services(taya.id).await, json!([]));
+    music(taya.id, "?").await.fails(403, "no_music");
+    app.get(&mira.who, &format!("/api/bridge/services?sub={}", mira.id)).await.fails(401, "unauthorized");
+}
+
+/// Кнопка саундтрека — только тому, кто сможет его открыть.
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn soundtrack_needs_access_to_the_music(db: PgPool) {
+    let app = app(db).await;
+    let mira = app.mira().await;
+    let (cinema, wave) = (fake("dalycinema", "cinema.lesnaya.example").await, fake("dalywave", "wave.lesnaya.example").await);
+    let (c, w) = (app.pair(&mira, &cinema).await, app.pair(&mira, &wave).await);
+    wave.set("ost-lookup", album());
+    let lev = app.guest(&mira, "Лев Орлов", "lev", &[c.id]).await;
+    let ost = async |more: String| {
+        app.get(&c.bridge(), &format!("/api/bridge/ost?titleId=saito&title=Saito{more}")).await.ok().json()["soundtrack"]["id"].clone()
+    };
+    assert_eq!(ost(format!("&sub={}", lev.id)).await, Value::Null);
+    assert_eq!(ost(format!("&sub={}", mira.id)).await, "ost-saito");
+    assert_eq!(ost(format!("&sub={}", lev.id)).await, Value::Null);
+    // Прежняя версия DalyCinema человека не называет
+    assert_eq!(ost(String::new()).await, "ost-saito");
+    app.call(&mira.who, "PUT", &format!("/api/admin/people/{}/grants/{}", lev.id, w.id), json!({"role": "member"})).await.ok();
+    assert_eq!(ost(format!("&sub={}", lev.id)).await, "ost-saito");
+}

@@ -202,17 +202,26 @@ async fn save(st: &AppState, cinema: Uuid, title_id: &str, film: &Film, best: Op
     Ok(())
 }
 
-/// Для страницы фильма в DalyCinema: известное сразу, новое — спросив DalyWave.
-pub async fn for_title(st: &AppState, cinema: &Service, title_id: &str, film: &Film) -> AppResult<Option<Soundtrack>> {
-    let before = row(&st.db, cinema.id, title_id).await?;
-    if before.as_ref().is_none_or(Row::old) && !film.title.is_empty() {
+/// Для страницы фильма в DalyCinema: известное сразу, новое — спросив DalyWave. С `sub` — только то, что этот человек
+/// сможет открыть.
+pub async fn for_title(st: &AppState, cinema: &Service, title_id: &str, film: &Film, sub: Option<Uuid>) -> AppResult<Option<Soundtrack>> {
+    let mine = match sub {
+        Some(sub) => Some(Service::mine(&st.db, sub).await?),
+        None => None,
+    };
+    if mine.as_ref().is_some_and(|m| m.iter().all(|s| s.kind() != Kind::Wave)) {
+        return Ok(None);
+    }
+    let mut now = row(&st.db, cinema.id, title_id).await?;
+    if now.as_ref().is_none_or(Row::old) && !film.title.is_empty() {
         let quick = tokio::time::timeout(std::time::Duration::from_secs(3), find(st, cinema.id, title_id, film)).await;
         if !matches!(quick, Ok(Ok(()))) {
             want(st, cinema.id, title_id, film.clone()).await?;
         }
-        return Ok(row(&st.db, cinema.id, title_id).await?.and_then(|r| r.soundtrack).map(|s| s.0));
+        now = row(&st.db, cinema.id, title_id).await?;
     }
-    Ok(before.and_then(|r| r.soundtrack).map(|s| s.0))
+    let open = |r: &Row| mine.as_ref().is_none_or(|m| m.iter().any(|s| Some(s.id) == r.wave_service_id));
+    Ok(now.filter(open).and_then(|r| r.soundtrack).map(|s| s.0))
 }
 /// Связка для выдачи поиска: ждём не дольше, чем сам поиск.
 pub async fn soon(st: &AppState, mine: &[Service], cinema: Uuid, title_id: &str, film: Film) -> AppResult<Option<Ost>> {

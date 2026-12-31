@@ -92,7 +92,7 @@ pub struct Face {
 }
 
 /// Ссылки сервиса: приложение — только его, сайт — только его.
-fn links(s: &Service, l: Links) -> Links {
+pub fn links(s: &Service, l: Links) -> Links {
     Links { app_url: l.app_url.filter(|u| s.app_link(u)), web_url: if s.owns(&l.web_url) { l.web_url } else { s.public_url.clone() } }
 }
 fn film_link(s: &Service, f: FilmOf) -> FilmLink {

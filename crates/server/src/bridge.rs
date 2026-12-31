@@ -179,7 +179,7 @@ impl Bridge {
 
 // ─── Хаб спрашивает сервис ───
 
-async fn ask<T: DeserializeOwned>(st: &AppState, s: &Service, path: &str, query: &[(&str, &str)]) -> Answer<T> {
+pub async fn ask<T: DeserializeOwned>(st: &AppState, s: &Service, path: &str, query: &[(&str, &str)]) -> Answer<T> {
     let token = s.token(st).ok_or(Trouble::Denied)?;
     let mut url = url::Url::parse(&format!("{}{}/{path}", s.base(), wire::PATH)).map_err(|e| Trouble::Broken(e.to_string()))?;
     if !query.is_empty() {
@@ -490,10 +490,12 @@ pub async fn address(State(st): State<AppState>, Caller(s): Caller, Input(a): In
 #[serde(rename_all = "camelCase")]
 pub struct OstQuery {
     title_id: String,
+    /// Для кого спрашивают. Прежние версии DalyCinema этого не присылают
+    sub: Option<Uuid>,
     #[serde(flatten)]
     work: crate::ost::Film,
 }
 /// Кнопка «Саундтрек в DalyWave» на странице фильма.
 pub async fn ost(State(st): State<AppState>, Caller(s): Caller, Query(q): Query<OstQuery>) -> AppResult<Json<Value>> {
-    Ok(Json(json!({"soundtrack": crate::ost::for_title(&st, &s, &q.title_id, &q.work).await?})))
+    Ok(Json(json!({"soundtrack": crate::ost::for_title(&st, &s, &q.title_id, &q.work, q.sub).await?})))
 }
