@@ -229,7 +229,7 @@ pub struct Registered {
 /// `GET /api/bridge/agent/status?sub=`: кто сейчас готов сходить по адресу. По нему сервис решает, предлагать ли
 /// источник, которому нужен домашний агент, и не ждёт отказа от каждого запроса.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = AgentReady))]
 #[serde(rename_all = "camelCase", default)]
 pub struct Ready {
     /// Основной компьютер человека. `null` — ни одного не привязал
@@ -238,7 +238,7 @@ pub struct Ready {
     pub shared: Option<Computer>,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = AgentComputer))]
 #[serde(rename_all = "camelCase")]
 pub struct Computer {
     pub name: String,
