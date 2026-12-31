@@ -172,3 +172,49 @@ async fn service_asks_through_the_working_computer(db: PgPool) {
     assert_eq!(res.json()["fault"]["kind"], "broken");
     assert!(start.elapsed() < Duration::from_secs(2));
 }
+
+/// Настоящий агент из приложения и настоящий Хаб: запрос сервиса доходит до сайта, а после закрытия приложения — через соседнее.
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn the_real_agent_serves_and_survives(db: PgPool) {
+    let app = app(db).await;
+    let mira = app.mira().await;
+    let c = app.pair(&mira, &fake("dalycinema", "cinema.lesnaya.example").await).await;
+    let at = serve(&app).await;
+    let site = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/film", site.local_addr().unwrap());
+    let page = axum::Router::new().route("/film", axum::routing::get(async || "страница источника"));
+    tokio::spawn(async move { axum::serve(site, page).await.unwrap() });
+
+    let dir = tempfile::tempdir().unwrap();
+    let cinema = daly_agent::Agent::start(dir.path().into(), "DalyCinema").unwrap();
+    let wave = daly_agent::Agent::start(dir.path().into(), "DalyWave").unwrap();
+    let mut me = serde_json::to_value(cinema.register("Стол", "macOS 27").unwrap()).unwrap();
+    me["sub"] = json!(mira.id);
+    let mut r: daly_agent::Registered =
+        serde_json::from_value(app.post(&c.bridge(), "/api/bridge/agent/machines", me).await.ok().json()).unwrap();
+    // У тестового Хаба адрес вымышленный: туннель открываем туда, где он слушает на самом деле
+    r.tunnel_url = format!("ws://{at}/api/agent/tunnel");
+    cinema.link(daly_agent::Link::new(r, Some(mira.id))).unwrap();
+    cinema.change(|c| c.this_computer = true).unwrap();
+    let works = async |agent: &daly_agent::Agent, here: bool| {
+        let mut status = agent.status();
+        let ready = status.wait_for(|s| s.state == daly_agent::State::Active && s.here == here && s.this_computer);
+        drop(tokio::time::timeout(Duration::from_secs(5), ready).await.expect("not connected").unwrap());
+    };
+    works(&cinema, true).await;
+    works(&wave, false).await;
+
+    let ask = json!({"sub": mira.id, "source": "Архив", "method": "GET", "url": url, "home": true, "max": 1000, "leftMs": 5000});
+    let res = app.post(&c.bridge(), "/api/bridge/agent/fetch", ask.clone()).await.ok();
+    assert_eq!(res.text, "страница источника");
+    let mut outside = ask.clone();
+    outside["home"] = json!(false);
+    assert_eq!(app.post(&c.bridge(), "/api/bridge/agent/fetch", outside).await.json()["fault"]["kind"], "closed");
+
+    let start = std::time::Instant::now();
+    drop(cinema);
+    works(&wave, true).await;
+    assert!(start.elapsed() < Duration::from_secs(1), "{:?}", start.elapsed());
+    assert_eq!(app.post(&c.bridge(), "/api/bridge/agent/fetch", ask).await.ok().text, "страница источника");
+    assert_eq!(app.get(&mira.who, "/api/agent").await.ok().json()["machines"][0]["hostApp"], "DalyWave");
+}

@@ -51,6 +51,8 @@ uuid.workspace = true
 webauthn-rs = { version = "0.6", features = ["danger-allow-state-serialisation", "conditional-ui"] }
 
 [dev-dependencies]
+# Тот же агент, что в приложениях: проверяем, что Хаб и он понимают друг друга
+daly-agent = { path = "../agent" }
 http-body-util = "0.1"
 tempfile = "3"
 tokio-tungstenite = "0.29"
