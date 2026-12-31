@@ -12,6 +12,8 @@ useHead({ title: () => t('nav.home') })
 
 // Сервиса ещё нет — та же сцена, но честно пустая: блок с классом home--photos
 const all = computed(() => room.only === 'all')
+/** Сервис выбранной вкладки */
+const mine = computed(() => (all.value ? null : room.home?.services.find(s => room.mine(s.id))))
 const list = computed(() => room.home?.resume.filter(x => room.mine(x.serviceId)) ?? [])
 const rooms = computed(() => room.home?.rooms.filter(x => room.mine(x.serviceId)) ?? [])
 /** Сначала те, кто сейчас здесь */
@@ -29,6 +31,9 @@ const loaded = new Set<string>()
 function came(x: ResumeCard) { loaded.add(key(x)); if (now.value && key(now.value) === key(x)) shown.value = key(x) }
 const wide = (x: ResumeCard) => x.stillUrl ?? x.coverUrl
 const square = (x: ResumeCard) => isMusic(x.kind) && !x.stillUrl
+
+/** Длинное название — мельче: иначе оно занимает весь кадр */
+const size = (title: string) => (title.length > 48 ? 's' : title.length > 22 ? 'm' : 'l')
 
 const verb = (x: ResumeCard) => t(isMusic(x.kind) ? 'home.listen' : x.kind === 'memory' || x.kind === 'shared_album' ? 'home.look' : x.progress ? 'home.resume' : 'home.watch')
 const left = (x: ResumeCard) => (x.remainingMs ? t('home.left', { n: span(x.remainingMs) }) : x.remaining ? t('home.more', { n: x.remaining }) : '')
@@ -70,7 +75,7 @@ const news = (s: { news: string | null, late: boolean, status: string }) => (s.s
       <img v-if="square(now) && now.coverUrl" class="hero__cover" :src="now.coverUrl" alt="">
       <div :key="key(now)" class="hero__text">
         <p :class="`from from--${room.brand(now.serviceId)}`"><Glyph :of="room.brand(now.serviceId)" /><span>{{ opener.service(now.serviceId)?.title ?? room.home.services.find(s => s.id === now!.serviceId)?.title }}</span></p>
-        <h1>{{ nb(now.title) }}</h1>
+        <h1 :data-size="size(now.title)">{{ nb(now.title) }}</h1>
         <p class="hero__line"><Dots :of="[now.line, now.subtitle]" /></p>
         <p v-if="now.about" class="hero__about">{{ nb(now.about) }}</p>
         <div class="hero__go">
@@ -83,13 +88,14 @@ const news = (s: { news: string | null, late: boolean, status: string }) => (s.s
     </section>
     <section v-else class="shelf shelf--hello">
       <h1>{{ $t('home.hello', { name: firstName(hub.me!.name) }) }}</h1>
-      <p class="lead">{{ $t(room.home.services.length ? 'home.nothing' : hub.isAdmin ? 'home.noServices' : 'home.noAccess') }}</p>
+      <p class="lead">{{ $t(room.only === 'photos' ? 'home.nothingPhotos' : room.home.services.length ? 'home.nothing' : hub.isAdmin ? 'home.noServices' : 'home.noAccess') }}</p>
       <NuxtLink v-if="!room.home.services.length && hub.isAdmin" class="btn btn--main" to="/manage/services?connect=code"><Ic n="ph:plus" /><span>{{ $t('home.connect') }}</span></NuxtLink>
+      <a v-else-if="mine" class="btn btn--main" :href="mine.url" target="_blank" rel="noopener"><span>{{ $t('home.openService', { name: mine.title }) }}</span><Ic n="ph:arrow-up-right" /></a>
     </section>
 
     <section v-if="list.length" class="shelf shelf--resume">
       <div class="shelf__head"><h2>{{ $t('home.resumeShelf') }}</h2>
-        <a v-if="!all && room.home.services.find(s => room.mine(s.id))" class="link" :href="room.home.services.find(s => room.mine(s.id))!.url" target="_blank" rel="noopener">{{ $t('home.openService', { name: room.home.services.find(s => room.mine(s.id))!.title }) }}<Ic n="ph:arrow-up-right" /></a></div>
+        <a v-if="mine" class="link" :href="mine.url" target="_blank" rel="noopener">{{ $t('home.openService', { name: mine.title }) }}<Ic n="ph:arrow-up-right" /></a></div>
       <div ref="row" class="row">
         <button v-for="x in list" :key="key(x)" class="card" :aria-pressed="x === now" @click="x === now ? play(x) : (focus = key(x))">
           <span :class="`card__art card__art--${room.brand(x.serviceId)}`"><Art :of="x" /><i v-if="x.progress" :class="`prog prog--${room.brand(x.serviceId)}`"><b :style="{ width: `${x.progress * 100}%` }" /></i></span>

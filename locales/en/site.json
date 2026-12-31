@@ -46,6 +46,7 @@
   "home": {
     "hello": "Hello, {name}",
     "nothing": "Start watching or listening, and whatever you can pick up again will appear here.",
+    "nothingPhotos": "Add some photos, and memories and shared albums will show up here.",
     "noServices": "There are no services at home yet. Connect DalyCinema or DalyWave to see your films and music here.",
     "noAccess": "You do not have access to any services yet. Ask the person who invited you.",
     "connect": "Connect a service",

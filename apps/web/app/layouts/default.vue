@@ -9,6 +9,7 @@ const { t } = useI18n()
 const { act } = useAct()
 const room = useRoom()
 live.connect()
+const { y } = useWindowScroll()
 
 // Непрочитанное и своё имя меняются и на других устройствах
 onScopeDispose(live.bus.on((what) => { if (['me', 'notifications', 'all'].includes(what)) void hub.load() }))
@@ -42,7 +43,7 @@ const mac = /Mac|iPhone|iPad/.test(navigator.userAgent)
 </script>
 <template>
   <div>
-    <header class="top">
+    <header class="top" :data-over="y > 8">
       <NuxtLink class="brand" to="/" :aria-label="`DalyHub, ${$t('nav.home')}`" @click="room.only = 'all'"><Mark /><span>DalyHub</span></NuxtLink>
       <div v-if="room.brands.length > 1" ref="strip" class="only" role="group" :aria-label="$t('nav.service')">
         <button v-for="b in (['all', ...room.brands] as const)" :key="b" :class="`only--${b}`" :aria-pressed="route.path === '/' && room.only === b" @click="pick(b)"><Glyph v-if="b !== 'all'" :of="b" /><span>{{ $t(`only.${b}`) }}</span></button>
