@@ -135,8 +135,8 @@ pub struct Ask {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(value_type = Vec<Vec<String>>))]
     pub headers: Headers,
-    /// Сколько байт тела придёт следом; `null` — тела нет
-    #[serde(default)]
+    /// Сколько байт тела придёт следом; нет поля — тела нет
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body: Option<usize>,
     /// К каким адресам источнику можно. Пусто — к любым снаружи
     #[serde(default)]
@@ -184,10 +184,14 @@ pub struct Fetch {
     #[serde(default)]
     pub sub: Option<Uuid>,
     /// Тело запроса в base64
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body: Option<String>,
-    #[serde(flatten)]
+    #[serde(flatten, serialize_with = "without_body")]
     pub ask: Ask,
+}
+/// Тело здесь лежит целиком, и поле `body` занято им: длину для агента Хаб посчитает сам.
+fn without_body<S: serde::Serializer>(ask: &Ask, s: S) -> Result<S::Ok, S::Error> {
+    Ask { body: None, ..ask.clone() }.serialize(s)
 }
 /// Заголовок ответа с [`Head`] в base64url
 pub const HEAD: &str = "x-daly-agent-head";
@@ -275,5 +279,20 @@ mod tests {
             serde_json::to_value(frame).unwrap(),
             serde_json::json!({"type": "role", "role": "standby", "primaryMachineName": "Mac Studio дома"})
         );
+    }
+
+    #[test]
+    fn a_body_travels_once() {
+        let text =
+            r#"{"source":"источник","method":"POST","url":"https://archive.example/","max":10,"leftMs":5,"body":"0L/RgNC40LLQtdGC"}"#;
+        let mut fetch: Fetch = serde_json::from_str(text).unwrap();
+        assert_eq!((fetch.body.as_deref(), fetch.ask.body), (Some("0L/RgNC40LLQtdGC"), None));
+        // Длину могли вписать по ошибке: второго `body` в запросе быть не должно
+        fetch.ask.body = Some(12);
+        let sent = serde_json::to_string(&fetch).unwrap();
+        assert_eq!(sent.matches("\"body\"").count(), 1, "{sent}");
+        assert_eq!(serde_json::from_str::<Fetch>(&sent).unwrap().body, fetch.body);
+        fetch.body = None;
+        assert!(!serde_json::to_string(&fetch).unwrap().contains("\"body\""));
     }
 }
