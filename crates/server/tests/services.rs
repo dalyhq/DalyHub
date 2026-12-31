@@ -60,7 +60,19 @@ async fn code_connects_a_service_once(db: PgPool) {
     let old = Who::bearer(r["bridgeToken"].as_str().unwrap());
     assert_eq!(app.post(&old, "/api/bridge/changed", json!({"what": ["feed"]})).await.status, 401);
     app.post(&again.bridge(), "/api/bridge/changed", json!({"what": ["feed", "что-то новое"]})).await.ok();
-    assert_eq!(app.get(&mira.who, "/api/admin/services").await.ok().json()["items"].as_array().unwrap().len(), 1);
+    let items = app.get(&mira.who, "/api/admin/services").await.ok().json()["items"].clone();
+    assert_eq!(items.as_array().unwrap().len(), 1);
+
+    // Свой адрес для Хаба прислал сам сервис; о Хабе ему по-прежнему говорят то, что видят люди
+    assert_eq!(items[0]["internalUrl"], json!(cinema.url));
+    let made = app.post(&mira.who, "/api/admin/services/pair-codes", json!({})).await.ok().json();
+    let mut inside = ask(made["code"].as_str().unwrap(), cinema.manifest());
+    inside["internalUrl"] = json!("cinema:8500");
+    app.post(&nobody, "/api/services/pair", inside.clone()).await.fails(400, "bad_address");
+    inside["internalUrl"] = json!("http://cinema:8500");
+    assert_eq!(app.post(&nobody, "/api/services/pair", inside).await.ok().json()["hubUrl"], HUB);
+    let card = app.call(&mira.who, "PATCH", &format!("/api/admin/services/{}", again.id), json!({"internalUrl": null})).await.ok().json();
+    assert_eq!(card["internalUrl"], Value::Null);
 }
 
 /// Прежних людей сервис переводит на Хаб, только если Хаб их уже знает.

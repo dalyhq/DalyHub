@@ -284,6 +284,8 @@ pub async fn pair(State(st): State<AppState>, ClientIp(ip): ClientIp, Input(r): 
     if redirects.len() > 10 || !redirects.iter().all(near) {
         return Err(bad("bad_redirect", "адреса возврата должны вести на сам сервис"));
     }
+    let inside = r.internal_url.as_deref().map(|u| origin(u).ok_or_else(|| bad("bad_address", "адрес — вида http://192.168.1.20:8500")));
+    let inside = inside.transpose()?;
     let title = title(r.manifest.name.as_deref(), kind);
 
     let mut tx = st.db.begin().await?;
@@ -315,8 +317,8 @@ pub async fn pair(State(st): State<AppState>, ClientIp(ip): ClientIp, Input(r): 
     let keys = issue_keys(&st, &mut tx, id, kind, &title, &url, &redirects).await?;
     let task = Task { kind: "pair".into(), step: Some("answered".into()), started_at: Some(Utc::now()), ..Task::default() };
     sqlx::query(
-        "UPDATE services SET public_url = $2, pending_url = NULL, version = $3, manifest = $4, title = $5, task = $6, health_status = 'ok', last_seen_at = now()
-         WHERE id = $1",
+        "UPDATE services SET public_url = $2, pending_url = NULL, version = $3, manifest = $4, title = $5, task = $6, health_status = 'ok', last_seen_at = now(),
+             internal_url = COALESCE($7, internal_url) WHERE id = $1",
     )
     .bind(id)
     .bind(&url)
@@ -324,6 +326,7 @@ pub async fn pair(State(st): State<AppState>, ClientIp(ip): ClientIp, Input(r): 
     .bind(Db(&r.manifest))
     .bind(&title)
     .bind(Db(task))
+    .bind(inside)
     .execute(&mut *tx)
     .await?;
     sqlx::query("UPDATE service_pair_codes SET used_at = now(), used_by = $2 WHERE code = $1")
@@ -342,7 +345,7 @@ pub async fn pair(State(st): State<AppState>, ClientIp(ip): ClientIp, Input(r): 
     st.live.send(To::All, What::Services);
     tracing::info!(service = kind.as_str(), url, "service paired");
 
-    let hub = r.internal_url.as_deref().and_then(origin).unwrap_or_else(|| st.config.public_url.clone());
+    let hub = st.config.public_url.clone();
     Ok(Json(pair::Response {
         service_id: id,
         hub_name: home_name(&st.db).await?.unwrap_or_else(|| "DalyHub".into()),

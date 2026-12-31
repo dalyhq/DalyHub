@@ -181,12 +181,11 @@ impl App {
     /// Подключает поддельный сервис по коду, как это делает сам сервис.
     pub async fn pair(&self, admin: &Person, fake: &Fake) -> Paired {
         let code = self.post(&admin.who, "/api/admin/services/pair-codes", json!({"kind": fake.kind})).await.ok().json();
-        let body = json!({"code": code["code"], "manifest": fake.manifest(), "internalUrl": null});
+        // Поддельный сервис живёт на localhost, а люди видят его по домену
+        let body = json!({"code": code["code"], "manifest": fake.manifest(), "internalUrl": fake.url});
         let r = self.post(&Who::default(), "/api/services/pair", body).await.ok().json();
         let text = |k: &str| r[k].as_str().unwrap().to_string();
         let id: Uuid = text("serviceId").parse().unwrap();
-        // Поддельный сервис живёт на localhost, а люди видят его по домену
-        self.call(&admin.who, "PATCH", &format!("/api/admin/services/{id}"), json!({"internalUrl": fake.url})).await.ok();
         *fake.token.lock().unwrap() = text("bridgeToken");
         Paired {
             id,
