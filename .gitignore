@@ -1,0 +1,26 @@
+# Зависимости и сборки
+node_modules/
+target/
+.nuxt/
+.output/
+# Сборка сайта оставляет здесь ссылку, а не папку
+dist
+
+# Секреты и данные локального сервера
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+/data/
+
+# Снимки пересобирает tools/shots.sh; в репозитории — только листы сравнения design/compare-*.jpg
+design/shots/
+artifacts/
+
+.DS_Store
+
+# Рабочие копии соседних задач и личные заметки
+.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md

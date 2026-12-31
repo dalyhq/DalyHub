@@ -1,0 +1,21 @@
+{
+  "friend.request.title": "{name} wants to be friends",
+  "friend.request.text": "Friends see what you watch and listen to, and can invite you to a room.",
+  "friend.accepted.title": "{name} is now your friend",
+  "friend.accepted.text": "You can watch and listen together.",
+  "service.address.title": "{service} has a new address",
+  "service.address.text": "It was {old}, now it is {new}. Sign-in will work at the new address once you confirm it.",
+  "service.down.title": "{service} is not responding",
+  "service.down.text": "The hub has not been able to reach it for 10 minutes.",
+  "service.update.title": "{service} {version} is out",
+  "service.update.text": "You can update it in Services.",
+  "service.updated.title": "{service} is updated to {version}",
+  "service.updated.text": "The database was backed up first.",
+  "service.failed.title": "{service} did not update",
+  "service.failed.text": "The previous version and its database are back. Details are in Services.",
+  "push.test.title": "Notifications work",
+  "push.test.text": "This is what news from your home will look like.",
+  "bot.hello": "Hello, {name}! News from “{home}” will arrive here. Send /stop to turn it off.",
+  "bot.unknown": "Open the hub, go to Profile and tap “Connect Telegram”: the bot will recognise you by the link.",
+  "bot.stopped": "I won’t write any more. You can turn it back on in your profile."
+}

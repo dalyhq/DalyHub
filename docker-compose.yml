@@ -1,0 +1,93 @@
+# DalyHub на своём сервере. Рядом нужен файл .env: его создаёт install.sh, образец — .env.example.
+#   docker compose up -d                          — запустить
+#   docker compose pull && docker compose up -d   — обновить
+# Наружу открыт один порт по обычному HTTP. Для доступа из интернета нужен HTTPS: COMPOSE_PROFILES=https и DALYHUB_HOST в .env
+# сделают всё сами, в том числе для сервисов, которые поставит Хаб. За своим прокси порт оставьте только ему:
+# HTTP_PORT=127.0.0.1:8300. Общий Traefik уже есть — infra/traefik.yml. Собрать образ из исходников — infra/build.yml.
+name: dalyhub
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dalyhub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?в .env нужен POSTGRES_PASSWORD}
+      POSTGRES_DB: dalyhub
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      # По сети: пока база создаётся, временный сервер отвечает только через сокет
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U dalyhub"]
+      interval: 5s
+      retries: 20
+
+  app:
+    image: ghcr.io/dalyhq/dalyhub:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: [.env]
+    # Группа, которой на этом компьютере принадлежит сокет Docker
+    group_add: ["${DOCKER_GID:-0}"]
+    environment:
+      DALYHUB_DATABASE_URL: postgres://dalyhub:${POSTGRES_PASSWORD}@db:5432/dalyhub
+      DALYHUB_SECRET_KEY: ${DALYHUB_SECRET_KEY:?в .env нужен DALYHUB_SECRET_KEY}
+      DALYHUB_LISTEN: 0.0.0.0:8300
+      DALYHUB_DATA_DIR: /data
+      DALYHUB_BACKUP_DIR: /backup
+      DALYHUB_STATIC_DIR: /srv/web
+      DALYHUB_DOCKER_NETWORK: dalyhub
+    ports: ["${HTTP_PORT:-8300}:8300"]
+    volumes:
+      - data:/data
+      - backups:/backup:ro
+      # Доступ к Docker — это полный доступ к компьютеру. Без него Хаб работает, но сервисы сам не ставит и не обновляет
+      - ${DOCKER_SOCKET:-/dev/null}:/var/run/docker.sock
+    depends_on:
+      db: { condition: service_healthy }
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${DALYHUB_TRAEFIK_NETWORK:-dalyhub}
+      traefik.http.routers.dalyhub.rule: Host(`${DALYHUB_HOST:-localhost}`)
+      traefik.http.routers.dalyhub.entrypoints: websecure
+      traefik.http.routers.dalyhub.tls.certresolver: ${DALYHUB_TRAEFIK_RESOLVER:-myresolver}
+      traefik.http.services.dalyhub.loadbalancer.server.port: "8300"
+
+  # HTTPS: сертификаты получает и продлевает сам, для Хаба и для каждого сервиса, который он поставит.
+  # Нужны свободные порты 80 и 443 и домен, который ведёт на этот сервер
+  https:
+    profiles: [https]
+    image: traefik:v3.6
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web
+      - --certificatesresolvers.myresolver.acme.storage=/certs/acme.json
+    ports: ["80:80", "443:443"]
+    volumes:
+      - certs:/certs
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  # Копия базы раз в сутки, хранится 14 дней. Имя файл получает, только когда дописан до конца
+  backup:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    entrypoint: ["/bin/sh", "-c", "while true; do if pg_dump -h db -U dalyhub -Z 6 -f /backup/part dalyhub; then mv /backup/part /backup/dalyhub-$$(date +%F).sql.gz; find /backup -name '*.sql.gz' -mtime +14 -delete; sleep 86400; else sleep 600; fi; done"]
+    volumes: [backups:/backup]
+    # После сервера: до его первого запуска таблиц ещё нет
+    depends_on:
+      app: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  data:
+  backups:
+  certs:
+
+networks:
+  # Имя постоянное: в эту же сеть Хаб подключает сервисы, которые ставит
+  default:
+    name: dalyhub

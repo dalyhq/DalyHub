@@ -1,0 +1,21 @@
+{
+  "friend.request.title": "{name} хоче дружити",
+  "friend.request.text": "Друзі бачать, що ви дивитеся й слухаєте, і можуть покликати до кімнати.",
+  "friend.accepted.title": "{name} тепер у вас у друзях",
+  "friend.accepted.text": "Можна дивитися й слухати разом.",
+  "service.address.title": "{service} змінив адресу",
+  "service.address.text": "Було {old}, стало {new}. Вхід запрацює за новою адресою, коли ви її підтвердите.",
+  "service.down.title": "{service} не відповідає",
+  "service.down.text": "Хаб не може до нього додзвонитися вже 10 хвилин.",
+  "service.update.title": "Вийшов {service} {version}",
+  "service.update.text": "Оновити можна в розділі «Сервіси».",
+  "service.updated.title": "{service} оновлено до {version}",
+  "service.updated.text": "Копію бази зроблено до оновлення.",
+  "service.failed.title": "{service} не оновився",
+  "service.failed.text": "Попередню версію та її базу повернуто. Подробиці — у розділі «Сервіси».",
+  "push.test.title": "Сповіщення працюють",
+  "push.test.text": "Так виглядатимуть новини вашого дому.",
+  "bot.hello": "Вітаємо, {name}! Сюди надходитимуть новини дому «{home}». Вимкнути — /stop.",
+  "bot.unknown": "Відкрийте Хаб, розділ «Профіль», і натисніть «Підключити Telegram»: бот упізнає вас за посиланням.",
+  "bot.stopped": "Більше не пишу. Увімкнути знову можна в профілі."
+}

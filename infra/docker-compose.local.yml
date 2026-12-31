@@ -1,0 +1,17 @@
+# База для разработки и тестов: localhost:5300. `make up`
+name: dalyhub-dev
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: dalyhub
+      POSTGRES_PASSWORD: dalyhub
+      POSTGRES_DB: dalyhub
+    ports: ["127.0.0.1:5300:5432"]
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U dalyhub"]
+      interval: 2s
+      retries: 30
+volumes:
+  pgdata:

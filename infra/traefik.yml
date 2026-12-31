@@ -1,0 +1,11 @@
+# Дополнение для сервера, где 80 и 443 уже держит общий Traefik: наружу не открывается ни один порт, HTTPS делает он.
+# В .env: COMPOSE_FILE=docker-compose.yml:infra/traefik.yml, DALYHUB_HOST — домен без https,
+# DALYHUB_TRAEFIK_NETWORK=traefik-public, DALYHUB_TRAEFIK_RESOLVER=myresolver.
+services:
+  app:
+    ports: !reset []
+    networks: [default, traefik]
+networks:
+  traefik:
+    external: true
+    name: ${DALYHUB_TRAEFIK_NETWORK:-traefik-public}

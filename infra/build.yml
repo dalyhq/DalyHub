@@ -1,0 +1,6 @@
+# Собрать образ из этих исходников, а не брать готовый:
+#   docker compose -f docker-compose.yml -f infra/build.yml up -d --build
+services:
+  app:
+    build: { context: ., dockerfile: infra/Dockerfile }
+    image: dalyhub:local

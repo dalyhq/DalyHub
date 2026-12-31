@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DalyHub · знак</title>
+<link rel="icon" type="image/svg+xml" href="../brand/favicon.svg">
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="../page.css">
+<style>
+  .lead { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 40px 0 88px; }
+  .lead svg { width: min(100%, 460px); justify-self: center; }
+  .plan { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .plan svg { width: 100%; max-width: 560px; } .plan text { font: 500 3px "Onest"; fill: var(--mute); }
+  .plan dl { margin: 0; } .plan dl div { padding: 16px 0; border-top: 1px solid var(--line); } .plan dt { font-weight: 600; } .plan dd { margin: 2px 0 0; color: var(--soft); }
+  .sizes { display: flex; align-items: flex-end; gap: 44px; flex-wrap: wrap; } .sizes figure { margin: 0; display: grid; gap: 14px; justify-items: center; color: var(--mute); font-size: 14px; } .sizes svg { color: var(--ink); }
+  .on { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } .on > div { height: 190px; border-radius: 16px; display: grid; place-items: center; } .on svg { width: 84px; }
+  .dock { background: #2A2926; border-radius: 16px; padding: 36px; display: flex; gap: 40px; flex-wrap: wrap; } .dock figure { margin: 0; width: 132px; } .dock img { width: 132px; display: block; margin-bottom: 14px; } .dock b { display: block; font-weight: 600; } .dock span { color: var(--soft); font-size: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .two > div { display: flex; gap: 28px; align-items: center; background: var(--panel); border-radius: 16px; padding: 28px; } .two svg { width: 96px; flex: none; } .two h3 { margin: 0 0 4px; } .two p { margin: 0; color: var(--soft); }
+  @media (max-width: 759px) { .lead, .plan, .two { grid-template-columns: 1fr; gap: 32px; } .two { gap: 12px; } .lead { padding: 12px 0 56px; } .lead svg { max-width: 220px; justify-self: start; order: -1; } .on { grid-template-columns: 1fr 1fr; } .on > div { height: 140px; } .sizes { gap: 26px; } .dock { gap: 24px; padding: 24px; } .dock figure, .dock img { width: calc((100vw - 112px) / 2); max-width: 150px; } .two > div { padding: 20px; gap: 20px; } .two svg { width: 72px; } }
+</style>
+</head>
+<body>
+<header class="head"><a class="home" href="../">Все направления</a></header>
+<main>
+  <section class="lead">
+    <div><h1>Знак DalyHub</h1><p class="big">Монограмма Daly: стена, дверной проём и лампа, которую видно с улицы. Лампа горит, когда кто-то дома.</p></div>
+    <svg data-g viewBox="14 15 70 70"></svg>
+  </section>
+  <section><h2>Построение</h2>
+    <div class="plan">
+      <svg viewBox="4 6 92 88" id="plan"></svg>
+      <dl>
+        <div><dt>Одна толщина</dt><dd>Стойка и дуга — по 13 единиц.</dd></div>
+        <div><dt>Лампа того же размера</dt><dd>Квадрат 13 на 13 стоит по середине высоты и перекрывает просвет.</dd></div>
+        <div><dt>Просвет — 10 единиц</dt><dd>В 16 пикселях стойка и дуга не слипаются.</dd></div>
+        <div><dt>Лайм только у лампы</dt><dd>В интерфейсе он достаётся главной кнопке и самому Хабу.</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section><h2>Размеры</h2><div class="sizes" id="sizes"></div></section>
+  <section><h2>На разных фонах</h2><div class="on">
+    <div style="background:#0D0D0C;color:#F2F0E9;box-shadow:inset 0 0 0 1px var(--line)"><svg data-g viewBox="14 15 70 70"></svg></div>
+    <div style="background:#F3F1EA;color:#0D0D0C"><svg data-g viewBox="14 15 70 70"></svg></div>
+    <div style="background:#C8F031;color:#0D0D0C"><svg data-g="mono" viewBox="14 15 70 70"></svg></div>
+    <div style="background:#2A2926;color:#F2F0E9"><svg data-g="mono" viewBox="14 15 70 70"></svg></div>
+  </div></section>
+  <section><h2>Лампа как состояние</h2><div class="two">
+    <div><svg data-g viewBox="14 15 70 70"></svg><div><h3>Вас видно</h3><p>Друзья видят, что вы смотрите и слушаете.</p></div></div>
+    <div><svg data-g="off" viewBox="14 15 70 70"></svg><div><h3>Приватная сессия</h3><p>Лампа погашена, остался контур. То же в шапке всех экранов.</p></div></div>
+  </div></section>
+  <section><h2>Рядом с сервисами</h2><div class="dock">
+    <figure><img src="../brand/icon-rounded.svg" alt=""><b>DalyHub</b><span>графит и лайм</span></figure>
+    <figure><img src="../brand/services/cinema.svg" alt=""><b>DalyCinema</b><span>янтарь</span></figure>
+    <figure><img src="../brand/services/wave.svg" alt=""><b>DalyWave</b><span>сумерки</span></figure>
+    <figure><img src="../brand/services/photos.svg" alt=""><b>DalyPhotos</b><span>изумруд, эскиз</span></figure>
+  </div></section>
+  <section><h2>Что ещё пробовали</h2><div class="two">
+    <div><svg viewBox="0 0 100 100"><path fill="none" stroke="#F2F0E9" stroke-width="10" d="M20 20H80V80H20ZM50 20V80M20 50H80"/><path fill="#C8F031" d="M55 55H75V75H55Z"/></svg><div><h3>Окно</h3><p>Понятно, но похоже на Windows и не связано с Daly.</p></div></div>
+    <div><svg viewBox="0 0 100 100"><path fill="#F2F0E9" d="M18 20H46V80H18ZM54 20H82V46H54Z"/><path fill="#C8F031" d="M54 54H82V80H54Z"/></svg><div><h3>Три комнаты</h3><p>Читается как значок «панель управления», а это не то, что видят дома.</p></div></div>
+  </div></section>
+</main>
+<script>
+  const bars = '<path fill="currentColor" d="M20 21H33V79H20ZM43 21H49A29 29 0 0 1 49 79H43V66H49A16 16 0 0 0 49 34H43Z"/>';
+  const lamp = { "": '<rect x="39" y="43.5" width="13" height="13" fill="#C8F031"/>', mono: '<rect x="39" y="43.5" width="13" height="13" fill="currentColor"/>', off: '<rect x="40.25" y="44.75" width="10.5" height="10.5" fill="none" stroke="currentColor" stroke-width="2.5"/>' };
+  document.querySelectorAll("[data-g]").forEach((e) => { e.innerHTML = bars + lamp[e.dataset.g]; });
+  document.querySelector("#sizes").innerHTML = [128, 64, 48, 32, 24, 16].map((n) => `<figure><svg width="${n}" height="${n}" viewBox="14 15 70 70">${bars + lamp[""]}</svg>${n}</figure>`).join("");
+  const v = [20, 33, 43, 52, 78], h = [21, 43.5, 56.5, 79];
+  document.querySelector("#plan").innerHTML = `<g opacity=".28">${bars}</g><g fill="none" stroke="#F2F0E9" stroke-width=".35">${bars.replace('fill="currentColor"', "")}<circle cx="49" cy="50" r="29" opacity=".4"/><circle cx="49" cy="50" r="16" opacity=".4"/></g>${lamp[""]}
+    <g stroke="#F2F0E9" stroke-width=".2" opacity=".35">${v.map((x) => `<path d="M${x} 13V87"/>`).join("")}${h.map((y) => `<path d="M12 ${y}H88"/>`).join("")}</g>
+    <text x="26.5" y="11" text-anchor="middle">13</text><text x="38" y="11" text-anchor="middle">10</text><text x="90" y="51">13</text><text x="90" y="33">22,5</text><text x="90" y="69">22,5</text>`;
+</script>
+</body>
+</html>

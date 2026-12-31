@@ -1,0 +1,526 @@
+{
+  "c": {
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "again": "Try again",
+    "home": "Go to the living room",
+    "cancel": "Cancel",
+    "done": "Done",
+    "save": "Save",
+    "saved": "Saved",
+    "add": "Add",
+    "change": "Change",
+    "remove": "Remove",
+    "warn": "Needs attention"
+  },
+  "nav": {
+    "home": "Living room",
+    "apps": "Apps",
+    "manage": "Manage",
+    "service": "Service",
+    "me": "Profile and notifications",
+    "sections": "Sections",
+    "asAdmin": "Back to managing",
+    "asMember": "View as a member",
+    "logout": "Sign out"
+  },
+  "only": {
+    "all": "All",
+    "cinema": "Films",
+    "wave": "Music",
+    "photos": "Photos"
+  },
+  "off": {
+    "title": "The hub is not responding",
+    "text": "Check your connection or give it a minute: the server may be restarting."
+  },
+  "lost": {
+    "title": "This page does not exist",
+    "text": "The link may be out of date, or there is a typo in the address."
+  },
+  "broke": {
+    "title": "Something broke",
+    "text": "The page failed to open. Go to the living room and try again."
+  },
+  "home": {
+    "hello": "Hello, {name}",
+    "nothing": "Start watching or listening, and whatever you can pick up again will appear here.",
+    "noServices": "There are no services at home yet. Connect DalyCinema or DalyWave to see your films and music here.",
+    "noAccess": "You do not have access to any services yet. Ask the person who invited you.",
+    "connect": "Connect a service",
+    "resumeShelf": "Continue",
+    "resume": "Continue",
+    "watch": "Watch",
+    "listen": "Listen",
+    "look": "View",
+    "ost": "Soundtrack",
+    "film": "The film",
+    "left": "{n} left",
+    "more": "{n} more",
+    "others": "{n} other | {n} others",
+    "openService": "Open {name}",
+    "together": "Watching and listening together",
+    "watching": "{who} is watching | {who} are watching",
+    "listening": "{who} is listening | {who} are listening",
+    "watchWith": "Watch together",
+    "listenWith": "Listen together",
+    "unseen": "not been here yet",
+    "quiet": "None of your friends are here right now.",
+    "alone": "No friends yet. Send your link to see what others are watching and listening to.",
+    "house": "Services",
+    "open": "Open",
+    "silent": "Not responding right now",
+    "soon": "Coming soon",
+    "photos": "Family photos and videos from your phones, in full quality and kept at home.",
+    "prepare": "Reserve a spot"
+  },
+  "find": {
+    "title": "Search",
+    "hint": "A film, a track or an action",
+    "recent": "Recent",
+    "actions": "Actions",
+    "nothing": "Nothing found for “{q}”. Check the title or try the artist’s name.",
+    "late": "Still searching: {who}",
+    "run": "Open",
+    "on": "Turn on",
+    "off": "Turn off",
+    "tracks": "{n} track | {n} tracks"
+  },
+  "cmd": {
+    "private": {
+      "title": "Private session",
+      "sub": "Hide what you play from friends",
+      "alt": "hide invisible incognito"
+    },
+    "tv": {
+      "title": "Sign in on a TV",
+      "sub": "Six digits from the screen",
+      "alt": "code apple tv box"
+    },
+    "apps": {
+      "title": "Get the apps",
+      "sub": "For computers, phones and TVs",
+      "alt": "install download mac windows linux iphone android"
+    },
+    "friends": {
+      "title": "Friends",
+      "sub": "Who is around, requests and your link",
+      "alt": "add invite people"
+    },
+    "notes": {
+      "title": "Notifications",
+      "sub": "New episodes, albums and requests",
+      "alt": "bell news"
+    },
+    "me": {
+      "title": "Profile",
+      "sub": "Name, sign-in, devices and language",
+      "alt": "settings password passkey photo"
+    },
+    "invite": {
+      "title": "Invite someone",
+      "sub": "A link with the services you choose",
+      "alt": "invitation add family child"
+    },
+    "connect": {
+      "title": "Connect a service",
+      "sub": "With a code, on this server, or your own site",
+      "alt": "install add docker cinema wave"
+    },
+    "services": {
+      "title": "Services",
+      "sub": "Updates, addresses and restarts",
+      "alt": "update restart server containers"
+    },
+    "agent": {
+      "title": "Home agent",
+      "sub": "Which computer works for the server",
+      "alt": "computer mac internet"
+    },
+    "storage": {
+      "title": "Disks and health",
+      "sub": "How much space is left and whether everything works",
+      "alt": "space storage backup certificate"
+    }
+  },
+  "login": {
+    "title": "Sign in",
+    "to": "Sign in to {app}",
+    "lead": "One sign-in for films, music and everything else at home",
+    "who": "Email or username",
+    "password": "Password",
+    "enter": "Sign in",
+    "key": "Sign in with a passkey",
+    "keyWait": "Waiting for your passkey…",
+    "byPassword": "Use a password",
+    "other": "Use a passkey",
+    "closed": "New people join by invitation",
+    "new": "Create a profile",
+    "with": "Sign in with {name}"
+  },
+  "join": {
+    "name": "Name",
+    "handle": "Username",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "enter": "Continue",
+    "key": "Create a passkey",
+    "byKey": "Use a passkey instead",
+    "byPassword": "Use a password instead"
+  },
+  "setup": {
+    "title": "A new home",
+    "lead": "You are the first one here, so you will be the administrator. You can invite everyone else.",
+    "code": "Setup code",
+    "codeHint": "Find it in the server log or in the installer’s last lines",
+    "home": "Home name",
+    "homeHint": "12 Forest Lane"
+  },
+  "first": {
+    "step": "Step {n} of {of}",
+    "next": "Next",
+    "later": "Later",
+    "back": "Back",
+    "services": {
+      "title": "What to connect",
+      "text": "DalyCinema and DalyWave can run on this server or on any other.",
+      "more": "Connect another"
+    },
+    "ready": {
+      "title": "All set",
+      "text": "Now invite your people. Everyone sees only what you open to them.",
+      "empty": "You can connect services any day: Manage, then Services.",
+      "open": "Open the Hub",
+      "invite": "Invite people"
+    }
+  },
+  "invite": {
+    "title": "Invitation",
+    "gone": "This invitation does not work",
+    "from": "{name} invites you to “{home}”",
+    "gives": "You get access to:",
+    "accept": "Accept as {name}",
+    "have": "I already have a profile"
+  },
+  "reset": {
+    "title": "New password",
+    "gone": "This link does not work",
+    "lead": "For the profile “{name}”. You will need to sign in again on other devices.",
+    "save": "Save and sign in"
+  },
+  "consent": {
+    "title": "Sign in to an app",
+    "to": "Sign in to {app}?",
+    "lead": "The app will get:",
+    "leadAt": "{host} will get:",
+    "yes": "Sign in"
+  },
+  "scope": {
+    "profile": "Your name, username and photo",
+    "email": "Your email",
+    "friends": "Your friends list",
+    "offline_access": "Access until you sign out"
+  },
+  "waiting": {
+    "title": "Waiting for access",
+    "app": "You do not have access to {app} yet",
+    "lead": "The home administrator grants access. Ask them, then sign in again."
+  },
+  "fail": {
+    "server_error": {
+      "title": "Sign-in failed",
+      "text": "Something went wrong in the hub. Go back to the app and sign in again."
+    },
+    "too_many_requests": {
+      "title": "Too many attempts",
+      "text": "Wait a few minutes and try again."
+    },
+    "invalid_client": {
+      "title": "Unknown app",
+      "text": "It is not connected to this hub. An administrator can connect it."
+    },
+    "invalid_redirect_uri": {
+      "title": "The address does not match",
+      "text": "The app wants to send you to an address the hub does not have on record. An administrator can fix it under “Services”."
+    },
+    "expired": {
+      "title": "This sign-in has expired",
+      "text": "The page was open for too long. Go back to the app and sign in again."
+    }
+  },
+  "open": {
+    "title": "Where should {app} open?",
+    "lead": "We will remember this for this device. You can change it in your profile.",
+    "app": "In the app",
+    "site": "On the website",
+    "none": "Don’t have the app? Get it",
+    "silent": "{app} did not open. Is the app installed?",
+    "where": "Where to open",
+    "ask": "Ask",
+    "here": "Applies to this device only."
+  },
+  "tv": {
+    "enter": "Sign in on a TV",
+    "title": "Enter the code from your TV",
+    "lead": "Six digits from the screen. The TV signs in to films and music at once.",
+    "field": "Six-digit code",
+    "on": "Enter the code at {host}",
+    "check": "Checking…",
+    "life": "The code lasts 10 minutes",
+    "bad": "That code is wrong or expired. Check the TV for a new one.",
+    "ask": "Let “{name}” in?",
+    "askLead": "The device will sign in as you and open:",
+    "askEmpty": "The device will sign in as you.",
+    "from": "address {ip}",
+    "yes": "Let it in",
+    "no": "Not mine",
+    "denied": "The device was not let in",
+    "done": "Your TV is signed in",
+    "doneLead": "{name}. Every service at once, nothing else to type.",
+    "more": "Another one"
+  },
+  "apps": {
+    "title": "Apps",
+    "for": {
+      "mac": "For this Mac",
+      "windows": "For this computer",
+      "linux": "For this computer",
+      "ios": "For this iPhone",
+      "android": "For this phone",
+      "appletv": "For this TV",
+      "androidtv": "For this TV",
+      "web": "For the browser"
+    },
+    "others": "Other devices",
+    "web": "Website",
+    "version": "Version {v}",
+    "since": "{os} or later",
+    "get": "Download",
+    "open": "Open",
+    "none": "Not yet",
+    "nothing": "Apps appear once at least one service is running at home.",
+    "tv": "Installed it on a TV? Enter the code from its screen"
+  },
+  "agent": {
+    "title": "Home agent",
+    "about": "Lets your services reach the internet through your home computer. There is nothing extra to install: it lives inside the apps, and only one runs at a time.",
+    "held": "Running inside {app}",
+    "heldNext": "Running inside {app}. If you close it, {next} takes over.",
+    "asleep": "Asleep. Open any Daly app on the computer to wake it.",
+    "mine": "My computers",
+    "how": "A computer shows up here once you sign in to DalyCinema or DalyWave on Mac, Windows or Linux.",
+    "mineLead": "Only one computer works for you, the others wait. Choose the one that is usually on.",
+    "now": "“{name}” is working now",
+    "seen": "last online {when}",
+    "never": "never been online",
+    "through": "running inside {app}",
+    "waits": "waiting, no traffic",
+    "forgetAsk": "Remove “{name}”?",
+    "forgetText": "It comes back if someone signs in to a Daly app on it again.",
+    "rights": "What the agent may use",
+    "may": {
+      "internet": {
+        "title": "Internet",
+        "text": "For film sources and music downloads"
+      },
+      "home": {
+        "title": "Home network",
+        "text": "Storage and other devices at home"
+      },
+      "computer": {
+        "title": "The computer itself",
+        "text": "Programs running on it"
+      }
+    },
+    "allowed": "Allowed",
+    "closed": "Blocked",
+    "rightsText": "Only the owner can change this, on “{name}” itself, in the DalyCinema or DalyWave settings."
+  },
+  "friends": {
+    "title": "Friends",
+    "call": "Invite a friend",
+    "callText": "This is your permanent link. A friend opens it, signs in and is added right away.",
+    "share": "Share",
+    "renew": "Change the link",
+    "renewAsk": "Change the link?",
+    "renewText": "The old one stops working at once. Your friends stay.",
+    "incoming": "Friend requests",
+    "mine": "Your friends",
+    "outgoing": "Waiting for a reply",
+    "accept": "Be friends",
+    "refuse": "Decline",
+    "cancel": "Withdraw",
+    "join": "Join",
+    "added": "You and {name} are now friends",
+    "remove": "Unfriend",
+    "removeAsk": "Remove this friend?",
+    "removeText": "You and {name} will stop seeing each other in every service.",
+    "linkGone": "This link does not work",
+    "now": "You and {name} are friends",
+    "nowText": "You can watch and listen together.",
+    "self": "This is your own link",
+    "wants": "{name} wants to be friends",
+    "wantsText": "Friends see what you watch and listen to, and can invite you to a room."
+  },
+  "notes": {
+    "title": "Notifications",
+    "all": "All notifications",
+    "readAll": "Mark all as read",
+    "empty": "All quiet. New episodes, albums and friend requests will appear here.",
+    "more": "Show more",
+    "settings": "What to send and where"
+  },
+  "topic": {
+    "friends": "Friend requests",
+    "services": "Updates and failures",
+    "episode": "New episodes",
+    "film": "New films",
+    "room": "Invitations to watch together",
+    "release": "New albums",
+    "jam": "Invitations to listen together",
+    "request": "Requests"
+  },
+  "me": {
+    "title": "Profile",
+    "open": "Open profile",
+    "private": "Private session",
+    "hidden": "You are hidden",
+    "hiddenOn": "Friends cannot see you",
+    "hiddenOff": "Friends can see you again",
+    "tabs": {
+      "me": "Profile",
+      "security": "Sign-in and devices",
+      "notifications": "Notifications",
+      "privacy": "Privacy",
+      "agent": "Computers"
+    },
+    "photo": "Change photo",
+    "photoOff": "Remove",
+    "handleHint": "Used to sign in and to find you",
+    "email": "Email",
+    "emailHint": "For signing in. The hub does not send email.",
+    "emailRaw": "Not verified. Sign in with Google or Discord using this email to verify it.",
+    "language": "Language"
+  },
+  "sec": {
+    "keys": "How you sign in",
+    "used": "last used {when}",
+    "added": "added {when}",
+    "keyNone": "Passkey",
+    "keyMore": "Another passkey",
+    "keyText": "Sign in with your fingerprint or face, no password",
+    "keyOff": "Passkeys need https",
+    "keyAdded": "Passkey added",
+    "passwordOn": "Set",
+    "passwordOff": "Not set",
+    "passwordNew": "New password",
+    "passwordAdd": "Add a password",
+    "passwordOld": "Current password",
+    "passwordSaved": "Password saved",
+    "others": "Linked accounts",
+    "link": "Link another",
+    "linkText": "So you can sign in with one click",
+    "linked": "Account linked",
+    "devices": "Where you are signed in",
+    "browser": "Browser",
+    "current": "this device",
+    "end": "Sign out",
+    "endAll": "Sign out everywhere else",
+    "endedAll": "Signed out on your other devices",
+    "apps": "Apps you signed in to with the hub",
+    "dropKey": "Remove the passkey “{name}”?",
+    "dropLogin": "Unlink {name}?",
+    "dropApp": "Sign out of “{name}”?",
+    "dropText": "You will not be able to sign in this way. You can add it back here.",
+    "dropAppText": "The app will ask you to sign in next time."
+  },
+  "push": {
+    "where": "Where to send",
+    "here": "This browser",
+    "hereText": "Notifications arrive even when the hub is closed",
+    "on": "Turn on",
+    "current": "On in this browser",
+    "works": "On",
+    "broken": "The last notification did not arrive",
+    "test": "Test",
+    "tested": "Sent. It arrives in a few seconds.",
+    "telegram": "News from this home’s bot",
+    "denied": "The browser did not allow notifications",
+    "barrier": {
+      "https": "Only available over https",
+      "denied": "Blocked in the browser settings",
+      "ios": "Add the hub to your Home Screen first: Share → Add to Home Screen",
+      "old": "This browser does not support them"
+    },
+    "quiet": "Quiet hours",
+    "quietOn": "Do not disturb",
+    "quietText": "Notifications wait in the hub",
+    "from": "From",
+    "to": "to",
+    "what": "What to notify about"
+  },
+  "priv": {
+    "text": "Friends see what you watch and listen to",
+    "until": "You are hidden until {when}",
+    "forever": "You are hidden until you turn it off",
+    "for": "Hide for a while",
+    "hours": "{n} hour | {n} hours",
+    "seen": "What friends see",
+    "see1": "What you are watching or listening to now",
+    "see2": "Rooms they can join",
+    "see3": "When you were last online",
+    "hide1": "Your watching and listening history",
+    "hide2": "Your email and devices"
+  },
+  "time": {
+    "now": "just now",
+    "days": "{n} day | {n} days"
+  },
+  "err": {
+    "offline": "No connection to the hub",
+    "http": "The hub returned an error. Try again.",
+    "internal": "The hub returned an error. Try again.",
+    "unauthorized": "You need to sign in",
+    "not_found": "This no longer exists",
+    "too_many_requests": "Too many attempts. Wait a few minutes.",
+    "foreign_origin": "The request came from another site",
+    "wrong_password": "That email, username or password is not right",
+    "wrong_current": "The current password is not right",
+    "disabled": "This profile is disabled. Ask the administrator.",
+    "no_account": "This account is not linked to anyone. Sign in another way or ask for an invitation.",
+    "unknown_passkey": "This passkey is not known here",
+    "passkey_failed": "The passkey did not work. Try again.",
+    "passkey_known": "This passkey is already added",
+    "no_passkeys": "Passkeys need https",
+    "cancelled": "Sign-in was cancelled",
+    "failed": "Sign-in failed. Try again.",
+    "expired": "Time ran out. Start again.",
+    "taken": "This account is already linked to another profile",
+    "last_way_in": "This is your last way to sign in. Add another one first.",
+    "weak_password": "The password is shorter than 8 characters or too simple",
+    "bad_name": "Enter a name, up to 60 characters",
+    "bad_handle": "Latin letters, digits, dots and underscores, 2 to 32 characters",
+    "handle_taken": "This username is taken",
+    "bad_email": "There is a typo in the email",
+    "email_taken": "Another profile uses this email",
+    "bad_image": "This photo cannot be read. Use JPEG, PNG or WebP.",
+    "image_failed": "The photo was not saved",
+    "bad_time": "That time does not work",
+    "bad_zone": "The time zone is not recognised",
+    "bad_topic": "There is no such notification type",
+    "bad_subscription": "The browser did not provide a notification address",
+    "push_gone": "The device no longer accepts notifications. Turn them on again.",
+    "bot_silent": "Telegram did not reply. Try later.",
+    "bad_invite": "It has been used, withdrawn or has expired. Ask for a new one.",
+    "bad_link": "The link has expired or was changed. Ask for a new one.",
+    "bad_setup_code": "The setup code is not right",
+    "already_set_up": "This home is already set up. Sign in.",
+    "yourself": "That is you",
+    "not_a_device": "That is not a TV code",
+    "bad_code": "That code is wrong or expired",
+    "not_admin": "Only an administrator can do this",
+    "bad_json": "The hub did not understand the request. Reload the page.",
+    "bad_request": "The hub did not understand the request. Reload the page."
+  }
+}

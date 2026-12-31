@@ -1,0 +1,25 @@
+[package]
+name = "dalyhub-protocol"
+description = "Договоры DalyHub: мост Hub Bridge v1, сопряжение сервисов и туннель домашнего агента"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Крейт встраивается в серверы DalyCinema и DalyWave и в приложения: ни axum, ни sqlx здесь быть не должно
+[dependencies]
+bytes.workspace = true
+chrono.workspace = true
+serde.workspace = true
+utoipa = { workspace = true, optional = true }
+uuid.workspace = true
+
+[features]
+openapi = ["dep:utoipa"]
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

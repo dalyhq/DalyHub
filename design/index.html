@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DalyHub · направления</title>
+<link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
+<link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="page.css">
+<style>
+  .home svg { width: 34px; margin-right: 10px; color: var(--ink); } .home--me { color: var(--ink); font-weight: 600; }
+  .intro { padding: 32px 0 40px !important; }
+  .tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 0 !important; margin-bottom: 56px; display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; min-height: 56px; padding: 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--mute); font: 500 16px "Onest"; cursor: pointer; } .tabs button:hover { color: var(--ink); } .tabs [aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+  .dir { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 56px; align-items: start; }
+  .dir { padding-bottom: 72px; } .dir h2 { margin-bottom: 12px; } .dir p { margin: 0 0 24px; color: var(--soft); text-wrap: pretty; }
+  .open { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 14px; background: #2A2926; text-decoration: none; font-weight: 600; } .open:hover { background: #35332F; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1440fr) minmax(0, 415.4fr); gap: 20px; align-items: start; } .pair a { display: block; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); } .pair a:hover { box-shadow: 0 0 0 2px var(--soft); }
+  .pair img { display: block; width: 100%; height: auto; }
+  .cmp { display: grid; grid-template-columns: 200px repeat(3, 1fr); column-gap: 32px; } .cmp > * { padding: 18px 0; border-top: 1px solid var(--line); margin: 0; } .cmp .r { color: var(--mute); } .cmp .t { border: 0; font-weight: 600; }
+  .pick { display: grid; grid-template-columns: 300px 1fr; gap: 56px; } .pick p { margin: 0 0 14px; max-width: 42em; color: var(--soft); } .pick p:first-child { color: var(--ink); font-size: 20px; }
+  @media (max-width: 1000px) { .dir, .pick { grid-template-columns: 1fr; gap: 24px; } .cmp { grid-template-columns: 1fr; } .cmp > * { border: 0; padding: 2px 0; } .cmp .t { display: none; } .cmp .r { border-top: 1px solid var(--line); padding: 18px 0 6px; color: var(--ink); font-weight: 600; } .cmp [data-d]::before { content: attr(data-d) " "; color: var(--mute); } .cmp [data-d="В"] { padding-bottom: 18px; } }
+  @media (max-width: 759px) { .intro { padding: 12px 0 24px !important; } .tabs { margin-bottom: 32px; gap: 22px; } .pair { gap: 10px; } .pair a { border-radius: 8px; } }
+</style>
+</head>
+<body>
+<header class="head"><a class="home home--me" href="./"><svg viewBox="14 15 70 70"><path fill="currentColor" d="M20 21H33V79H20ZM43 21H49A29 29 0 0 1 49 79H43V66H49A16 16 0 0 0 49 34H43Z"/><rect x="39" y="43.5" width="13" height="13" fill="#C8F031"/></svg>DalyHub</a><a class="home" href="logo/">Знак</a></header>
+<main>
+  <section class="intro"><h1>Направления</h1><p class="big">Вариант Г собран из А и В: главная как на телевизоре, сервисы сверху, разделы слева. Первые три остались ниже для сравнения.</p></section>
+  <section class="tabs" id="tabs" aria-label="Экран"></section>
+  <div id="dirs"></div>
+  <section><h2>Чем отличались первые три</h2><div class="cmp">
+    <span class="t"></span><span class="t">А · Гостиная</span><span class="t">Б · Пульт</span><span class="t">В · Свет комнат</span>
+    <p class="r">Что видно первым</p><p data-d="А">Большой кадр и кнопка «Продолжить»</p><p data-d="Б">Список дел дома с горячими клавишами</p><p data-d="В">Сцена, освещённая выбранным сервисом</p>
+    <p class="r">Кому удобнее</p><p data-d="А">Всем дома, в том числе с телевизора</p><p data-d="Б">Тому, кто управляет сервером с клавиатуры</p><p data-d="В">Тому, кому важно настроение</p>
+    <p class="r">Темы</p><p data-d="А">Тёмная</p><p data-d="Б">Тёмная и бумажная</p><p data-d="В">Тёмная</p>
+    <p class="r">Чего стоит</p><p data-d="А">Меньше сведений на экране, управление просторнее</p><p data-d="Б">Близким может показаться рабочим инструментом</p><p data-d="В">Больше всего работы: свет и стекло надо повторить на каждой платформе и беречь слабые устройства</p>
+  </div></section>
+</main>
+<script>
+  const DIRS = [
+    ["d", "Г · А и В вместе", "Кадр и полки из А. Сверху выбираешь сервис, и гостиная показывает только его. Слева разделы Хаба, поиск рядом с аватаркой."],
+    ["a", "А · Гостиная", "Домашний экран, как у Apple TV. Кадр во всю ширину, комнаты друзей и ничего про серверы, пока не откроешь «Управление»."],
+    ["b", "Б · Пульт", "Сетка на тонких линиях, крупный Unbounded и таблицы. Всё доступно с клавиатуры, есть светлая бумажная тема."],
+    ["c", "В · Свет комнат", "Тёмная комната, где свет меняет сервис: луч проектора у кино, волна у музыки, пустые рамки у фото."],
+  ];
+  const SCREENS = [["home", "Гостиная"], ["search", "Поиск"], ["login", "Вход"], ["tv", "Код с телевизора"], ["apps", "Приложения"], ["services", "Сервисы"], ["people", "Доступ"], ["agent", "Агент"], ["storage", "Диски"]];
+  let cur = SCREENS.some(([k]) => k === location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  document.querySelector("#dirs").innerHTML = DIRS.map(([d, name, text]) => `<section class="dir" data-dir="${d}"><div><h2>${name}</h2><p>${text}</p><a class="open">Открыть прототип</a></div><div class="pair"><a><img width="1440" height="900" alt="${name}, компьютер"></a><a><img width="390" height="844" alt="${name}, телефон"></a></div></section>`).join("");
+  function draw() {
+    document.querySelector("#tabs").innerHTML = SCREENS.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === cur}">${n}</button>`).join("");
+    document.querySelectorAll("[data-dir]").forEach((s) => { const d = s.dataset.dir, [w, p] = s.querySelectorAll("img"); w.src = `preview/${d}-${cur}-desktop.jpg`; p.src = `preview/${d}-${cur}-phone.jpg`; s.querySelectorAll("a").forEach((a) => { a.href = `directions/${d}/#${cur}`; }); });
+  }
+  document.querySelector("#tabs").addEventListener("click", (e) => { const k = e.target.closest("button")?.dataset.k; if (!k) return; cur = k; history.replaceState(0, "", "#" + k); draw(); document.querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); });
+  draw();
+</script>
+</body>
+</html>

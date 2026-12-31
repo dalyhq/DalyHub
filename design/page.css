@@ -1,0 +1,11 @@
+/* Общий вид служебных страниц: витрина и знак. Прототипы его не используют. */
+:root { --bg: #0D0D0C; --panel: #171614; --line: #2A2926; --ink: #F2F0E9; --soft: #B9B6AC; --mute: #8F8C83; --lime: #C8F031; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 "Onest", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; } :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.head, main { width: min(1360px, 100% - 80px); margin-inline: auto; } .head { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+h1 { font-size: 48px; line-height: 1.08; font-weight: 600; letter-spacing: -.03em; margin: 0 0 16px; text-wrap: balance; }
+h2 { font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; margin: 0 0 28px; } h3 { font-size: 19px; font-weight: 600; margin: 0; }
+.big { font-size: 20px; color: var(--soft); max-width: 34em; margin: 0; text-wrap: pretty; } main > section { padding-bottom: 88px; } svg { display: block; height: auto; }
+.home { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; color: var(--soft); } .home:hover { color: var(--ink); }
+@media (max-width: 759px) { body { font-size: 16px; } .head, main { width: calc(100% - 40px); } .head { min-height: 68px; } h1 { font-size: 34px; } h2 { font-size: 24px; margin-bottom: 20px; } .big { font-size: 18px; } main > section { padding-bottom: 60px; } }
